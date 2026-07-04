@@ -1,0 +1,5 @@
+Import('*')
+
+prog = env.Program('loggerEOL', 'loggerEOL.cpp')
+
+Return('prog')
