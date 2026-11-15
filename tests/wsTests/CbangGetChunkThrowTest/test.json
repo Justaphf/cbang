@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_chunk_throw"
+  ],
+  "notes": "A chunk callback's exception is logged with the body so far."
+}

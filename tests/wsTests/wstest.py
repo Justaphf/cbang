@@ -454,6 +454,24 @@ def scenario_cbang_client():
   srv.finish()
 
 
+def scenario_cbang_client_log(*args):
+  # The client's own log at verbosity 3, with the server's port masked
+  srv = Server()
+  r = subprocess.run([wsEcho, 'client', str(srv.port), '--verbosity', '3'] +
+                     list(args), stdout = subprocess.PIPE,
+                     stderr = subprocess.PIPE, text = True, env = client_env(),
+                     timeout = 40)
+  out('--- client log ---')
+  out(r.stdout, end = '')
+  out('client: exit %d' % r.returncode)
+  out('--- client stderr ---')
+  out(r.stderr.replace(':%d' % srv.port, ':<port>'), end = '')
+  srv.finish()
+
+
+def scenario_cbang_client_quiet(): scenario_cbang_client_log('--quiet')
+
+
 def cbang_get(reply, *args, close = False):
   # cbang's HTTP client at verbosity 3 against a raw server sending reply
   lsock = socket.socket()
@@ -488,6 +506,12 @@ def cbang_get(reply, *args, close = False):
   out(r.stderr.replace(':%d' % port, ':<port>'), end = '')
 
 
+THROW_REPLY = (b'HTTP/1.1 200 OK\r\nContent-Length: 14\r\n\r\n'
+               b'peer-secret-01')
+CHUNK_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+               b'fffffffffffpeer-secret-02\r\n')
+TRAILER_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+                 b'5\r\nhello\r\n0\r\npeer-secret-03\r\n\r\n')
 HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
 LIMIT_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
                b'e\r\npeer-secret-06\r\n0\r\n\r\n')
@@ -512,8 +536,20 @@ HEADER_BODY_REPLY = (b'HTTP/1.1 200 OK\r\nContent-Length: 200\r\n\r\n' +
                      pattern(200))
 
 
+def scenario_cbang_get_throw(): cbang_get(THROW_REPLY, '--throw')
+def scenario_cbang_get_throw_quiet():
+  cbang_get(THROW_REPLY, '--throw', '--quiet')
+def scenario_cbang_get_chunk(): cbang_get(CHUNK_REPLY)
+def scenario_cbang_get_chunk_quiet(): cbang_get(CHUNK_REPLY, '--quiet')
+def scenario_cbang_get_trailer(): cbang_get(TRAILER_REPLY)
+def scenario_cbang_get_trailer_quiet(): cbang_get(TRAILER_REPLY, '--quiet')
 def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
+def scenario_cbang_get_header_quiet(): cbang_get(HEADER_REPLY, '--quiet')
 def scenario_cbang_get_limit(): cbang_get(LIMIT_REPLY, '--max-body', '8')
+def scenario_cbang_get_limit_quiet():
+  cbang_get(LIMIT_REPLY, '--max-body', '8', '--quiet')
+def scenario_cbang_get_no_length_quiet():
+  cbang_get(NO_LENGTH_REPLY, '--quiet')
 def scenario_cbang_get_chunk_close(): cbang_get(CLOSE_REPLY, close = True)
 def scenario_cbang_get_header_limit():
   cbang_get(BIG_HEADER_REPLY, '--max-header', '64')
@@ -530,6 +566,9 @@ def scenario_cbang_get_no_length_cut():
   cbang_get(CUT_REPLY, '--max-body', '10000', '--length')
 def scenario_cbang_get_header_body():
   cbang_get(HEADER_BODY_REPLY, '--max-header', '64', '--length')
+def scenario_cbang_get_chunk_throw(): cbang_get(LIMIT_REPLY, '--chunk-throw')
+def scenario_cbang_get_chunk_throw_quiet():
+  cbang_get(LIMIT_REPLY, '--chunk-throw', '--quiet')
 
 
 def scenario_cbang_client_wire():

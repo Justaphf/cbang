@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_no_length_quiet"
+  ],
+  "notes": "With no length and no close a quiet request fails unlogged."
+}

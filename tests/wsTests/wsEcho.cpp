@@ -35,7 +35,7 @@
 // Events are logged to stdout, one per line, without IDs, ports or times.
 //
 //   wsEcho server <port> [--max-size N] [--close-on-message] [--connections N]
-//   wsEcho client <port> [message]
+//   wsEcho client <port> [--verbosity N] [--quiet] [message]
 //   wsEcho get <port> [options]
 //
 // get mode sends one plain HTTP request.  Its options:
@@ -44,6 +44,9 @@
 //   --max-body N     the client's body size limit
 //   --max-header N   the client's header size limit
 //   --length         prints the length of the reply body
+//   --quiet          makes the client quiet
+//   --throw          makes the callback throw with the reply body
+//   --chunk-throw    makes the chunk callback throw with the body so far
 
 #include <cbang/Catch.h>
 #include <cbang/Exception.h>
@@ -202,9 +205,19 @@ namespace {
     auto done = [&] () {shutdown = true; base.loopExit();};
 
     auto ws = SmartPtr(new ClientWS("client", done));
-    ws->message = argc ? argv[0] : "hello";
+    ws->message = "hello";
 
     HTTP::Client client(base);
+
+    for (int i = 0; i < argc; i++) {
+      string arg = argv[i];
+      if (arg == "--verbosity" && i + 1 < argc) {
+        Logger::instance().setVerbosity(String::parseU32(argv[++i]));
+        Logger::instance().setLogTime(false);
+      } else if (arg == "--quiet") client.setQuiet(true);
+      else ws->message = arg;
+    }
+
     auto conn = ws->connect(client, URI("ws", "127.0.0.1", port, "/"));
 
     auto guard = base.newEvent([&] () {base.loopExit();});
@@ -225,6 +238,8 @@ namespace {
     HTTP::Client client(base);
     bool noLimit = false;
     bool length = false;
+    bool throws = false;
+    bool chunkThrows = false;
 
     Logger::instance().setLogTime(false);
     Logger::instance().setLogColor(false);
@@ -239,6 +254,9 @@ namespace {
       else if (arg == "--max-header" && i + 1 < argc)
         client.setMaxHeaderSize(String::parseU32(argv[++i]));
       else if (arg == "--length") length = true;
+      else if (arg == "--quiet") client.setQuiet(true);
+      else if (arg == "--throw") throws = true;
+      else if (arg == "--chunk-throw") chunkThrows = true;
       else THROW("Invalid argument: " << arg);
     }
 
@@ -250,11 +268,16 @@ namespace {
       if (length)
         cout << "client: body length " << req.getInput().length() << endl;
       base.loopExit();
+      if (throws) THROW("Reply: " << req.getInput());
     };
 
     auto uri = URI("http", "127.0.0.1", port, "/");
     auto pr = client.call(uri, HTTP::Method::HTTP_GET, cb);
     if (noLimit) pr->getConnection()->setMaxBodySize(0);
+    if (chunkThrows)
+      pr->getRequest()->setOnChunk([] (HTTP::Request &req) {
+        THROW("Chunk: " << req.getInput());
+      });
     pr->send();
 
     auto guard = base.newEvent([&] () {base.loopExit();});
