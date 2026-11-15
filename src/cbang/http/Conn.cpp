@@ -64,7 +64,7 @@ void Conn::readChunks(const SmartPointer<Request> &req,
         uint32_t size = String::parseU32("0x" + line.substr(0, end));
 
         return readChunk(req, size, cb);
-      } CATCH_ERROR;
+      } CATCH(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL, "");
     }
 
     if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
@@ -84,7 +84,8 @@ void Conn::readChunk(const SmartPointer<Request> &req, uint32_t size,
   if (numeric_limits<uint32_t>::max() - 2 < size || // Adding the CRLF wraps
       (maxBodySize &&
        maxBodySize < (uint64_t)size + req->getInputBuffer().getLength())) {
-    LOG_WARNING("Chunked body too large");
+    LOG_LEVEL(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_WARNING_LEVEL,
+              "Chunked body too large");
     if (cb) cb(CONN_ERR_BAD_RESPONSE);
     return;
   }
@@ -94,7 +95,8 @@ void Conn::readChunk(const SmartPointer<Request> &req, uint32_t size,
     if (success && size <= input.getLength()) {
       input.remove(req->getInputBuffer(), size);
       input.drain(2); // Remove CRLF
-      TRY_CATCH_ERROR(req->onChunk());
+      TRY_CATCH(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL,
+                req->onChunk(), "");
       readChunks(req, cb); // Next chunk
 
     } else if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
@@ -123,9 +125,10 @@ void Conn::readChunkTrailer(const SmartPointer<Request> &req,
           if (cb) cb(CONN_ERR_OK);
           return;
         }
-      } CATCH_ERROR;
+      } CATCH(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL, "");
 
-      LOG_WARNING("Incomplete chunk trailer headers");
+      LOG_LEVEL(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_WARNING_LEVEL,
+                "Incomplete chunk trailer headers");
       if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
     };
 

@@ -86,14 +86,15 @@ void ConnOut::queueRequest(const SmartPointer<Request> &req) {
 
 
 void ConnOut::fail(Event::ConnectionError err, const string &msg) {
-  LOG_DEBUG(3, msg);
+  LOG_DEBUG(isQuiet() ? 4 : 3, msg);
   auto self = SmartPtr(this); // Keep alive
 
   auto requests = this->requests;
   this->requests.clear();
 
   while (requests.size()) {
-    TRY_CATCH_ERROR(requests.front()->onResponse(err));
+    TRY_CATCH(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL,
+              requests.front()->onResponse(err), "");
     requests.pop_front();
   }
 
@@ -132,7 +133,8 @@ void ConnOut::readHeader(const SmartPointer<Request> &req) {
         return fail(CONN_ERR_BAD_RESPONSE, "Incomplete headers");
 
     } catch (const Exception &e) {
-      LOG_ERROR("Exception: " << e);
+      LOG_LEVEL(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL,
+                "Exception: " << e);
       return fail(CONN_ERR_BAD_RESPONSE, "Invalid headers");
     }
 
@@ -229,7 +231,7 @@ void ConnOut::process(const SmartPointer<Request> &req) {
 
     // If not closing send next request
     if (!req->needsClose()) return dispatch();
-  } CATCH_ERROR;
+  } CATCH(isQuiet() ? LOG_DEBUG_LEVEL(4) : LOG_ERROR_LEVEL, "");
 
   close();
 }
