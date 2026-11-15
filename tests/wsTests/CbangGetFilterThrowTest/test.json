@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_filter_throw"
+  ],
+  "notes": "A client filter that throws still lets the callback run."
+}
