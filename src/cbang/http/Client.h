@@ -59,6 +59,7 @@ namespace cb {
       unsigned maxHeaderSize = 0;
       SmartPointer<RateCollection> stats;
       bool quiet = false;
+      OutgoingRequest::callback_t filter;
 
     public:
       typedef SmartPointer<PendingRequest> RequestPtr;
@@ -102,6 +103,11 @@ namespace cb {
 
       bool isQuiet() const {return quiet;}
       void setQuiet(bool quiet) {this->quiet = quiet;}
+
+      // Called before the callback of each request made with call().  If it
+      // throws, the callback still runs on the request as the filter left it.
+      const callback_t &getFilter() const {return filter;}
+      void setFilter(callback_t filter) {this->filter = filter;}
 
       SmartPointer<Conn> send(const SmartPointer<Request> &req) const;
 

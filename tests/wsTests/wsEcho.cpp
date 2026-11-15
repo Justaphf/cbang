@@ -47,6 +47,9 @@
 //   --quiet          makes the client quiet
 //   --throw          makes the callback throw with the reply body
 //   --chunk-throw    makes the chunk callback throw with the body so far
+//   --body           prints the reply body
+//   --filter         sets a client filter which replaces "secret" in it
+//   --filter-throw   sets a client filter which throws
 
 #include <cbang/Catch.h>
 #include <cbang/Exception.h>
@@ -240,6 +243,19 @@ namespace {
     bool length = false;
     bool throws = false;
     bool chunkThrows = false;
+    bool body = false;
+
+    auto filter = [] (HTTP::Request &req) {
+      cout << "client: filter " << (int)req.getResponseCode() << endl;
+      string s = String::replace(req.getInput(), "secret", "***");
+      req.getInputBuffer().clear();
+      req.getInputBuffer().add(s);
+    };
+
+    auto filterThrow = [] (HTTP::Request &req) {
+      cout << "client: filter " << (int)req.getResponseCode() << endl;
+      THROW("Filter");
+    };
 
     Logger::instance().setLogTime(false);
     Logger::instance().setLogColor(false);
@@ -257,6 +273,9 @@ namespace {
       else if (arg == "--quiet") client.setQuiet(true);
       else if (arg == "--throw") throws = true;
       else if (arg == "--chunk-throw") chunkThrows = true;
+      else if (arg == "--body") body = true;
+      else if (arg == "--filter") client.setFilter(filter);
+      else if (arg == "--filter-throw") client.setFilter(filterThrow);
       else THROW("Invalid argument: " << arg);
     }
 
@@ -265,6 +284,7 @@ namespace {
       responded = true;
       cout << "client: response " << req.getConnectionError() << ' '
            << (int)req.getResponseCode() << endl;
+      if (body) cout << "client: body " << req.getInput() << endl;
       if (length)
         cout << "client: body length " << req.getInput().length() << endl;
       base.loopExit();
