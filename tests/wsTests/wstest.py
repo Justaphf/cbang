@@ -454,6 +454,46 @@ def scenario_cbang_client():
   srv.finish()
 
 
+def cbang_get(reply, *args, close = False):
+  # cbang's HTTP client at verbosity 3 against a raw server sending reply
+  lsock = socket.socket()
+  lsock.bind(('127.0.0.1', 0))
+  lsock.listen(1)
+  port = lsock.getsockname()[1]
+
+  cmd = [wsEcho, 'get', str(port), '--verbosity', '3'] + list(args)
+  result = {}
+  client = threading.Thread(target = lambda: result.update(r = subprocess.run(
+    cmd, stdout = subprocess.PIPE, stderr = subprocess.PIPE, text = True,
+    env = client_env(), timeout = 40)))
+  client.start()
+
+  lsock.settimeout(10)
+  sock, _ = lsock.accept()
+  p = Peer(sock, 'server')
+
+  while b'\r\n\r\n' not in p.buf:
+    if not p.fill(5): raise Exception('No request')
+
+  p.send(reply)
+  if close: p.sock.shutdown(socket.SHUT_WR)
+  client.join()
+  p.close()
+
+  r = result['r']
+  out('--- client log ---')
+  out(r.stdout, end = '')
+  out('client: exit %d' % r.returncode)
+  out('--- client stderr ---')
+  out(r.stderr.replace(':%d' % port, ':<port>'), end = '')
+
+
+HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
+
+
+def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
+
+
 def scenario_cbang_client_wire():
   # cbang's client against a raw server, to see its frames on the wire
   lsock = socket.socket()

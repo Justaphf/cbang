@@ -126,8 +126,14 @@ void ConnOut::readHeader(const SmartPointer<Request> &req) {
 
     // Read header block
     auto hdrs = SmartPtr(new Headers);
-    if (!hdrs->parse(input))
-      return fail(CONN_ERR_BAD_RESPONSE, "Incomplete headers");
+    try {
+      if (!hdrs->parse(input))
+        return fail(CONN_ERR_BAD_RESPONSE, "Incomplete headers");
+
+    } catch (const Exception &e) {
+      LOG_ERROR("Exception: " << e);
+      return fail(CONN_ERR_BAD_RESPONSE, "Invalid headers");
+    }
 
     req->setInputHeaders(hdrs);
     if (CBANG_LOG_DEBUG_ENABLED(5)) LOG_DEBUG(5, *hdrs);
