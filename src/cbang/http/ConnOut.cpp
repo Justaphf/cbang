@@ -108,7 +108,8 @@ void ConnOut::readHeader(const SmartPointer<Request> &req) {
     LOG_DEBUG(4, CBANG_FUNC << "() success=" << success
               << " length=" << input.getLength());
 
-    if (maxHeaderSize && maxHeaderSize <= input.getLength())
+    if (maxHeaderSize && maxHeaderSize <= input.getLength() &&
+        input.indexOf("\r\n\r\n") < 0)
       return fail(CONN_ERR_BAD_RESPONSE, "Header too large");
 
     if (!success) return fail(CONN_ERR_EOF, "Failed to read response header");

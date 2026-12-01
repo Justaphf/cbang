@@ -41,6 +41,9 @@
 // get mode sends one plain HTTP request.  Its options:
 //   --verbosity N    the log verbosity
 //   --no-body-limit  removes the connection's own body limit
+//   --max-body N     the client's body size limit
+//   --max-header N   the client's header size limit
+//   --length         prints the length of the reply body
 
 #include <cbang/Catch.h>
 #include <cbang/Exception.h>
@@ -221,6 +224,7 @@ namespace {
   int get(Event::Base &base, uint16_t port, int argc, char *argv[]) {
     HTTP::Client client(base);
     bool noLimit = false;
+    bool length = false;
 
     Logger::instance().setLogTime(false);
     Logger::instance().setLogColor(false);
@@ -230,6 +234,11 @@ namespace {
       if (arg == "--verbosity" && i + 1 < argc)
         Logger::instance().setVerbosity(String::parseU32(argv[++i]));
       else if (arg == "--no-body-limit") noLimit = true;
+      else if (arg == "--max-body" && i + 1 < argc)
+        client.setMaxBodySize(String::parseU32(argv[++i]));
+      else if (arg == "--max-header" && i + 1 < argc)
+        client.setMaxHeaderSize(String::parseU32(argv[++i]));
+      else if (arg == "--length") length = true;
       else THROW("Invalid argument: " << arg);
     }
 
@@ -238,6 +247,8 @@ namespace {
       responded = true;
       cout << "client: response " << req.getConnectionError() << ' '
            << (int)req.getResponseCode() << endl;
+      if (length)
+        cout << "client: body length " << req.getInput().length() << endl;
       base.loopExit();
     };
 

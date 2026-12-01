@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_limit"
+  ],
+  "notes": "A chunk over the body size limit fails the request with a warning."
+}

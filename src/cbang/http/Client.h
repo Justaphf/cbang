@@ -55,6 +55,8 @@ namespace cb {
       SockAddr bindAddr;
       unsigned readTimeout  = 0;
       unsigned writeTimeout = 0;
+      unsigned maxBodySize   = 0;
+      unsigned maxHeaderSize = 0;
       SmartPointer<RateCollection> stats;
 
     public:
@@ -83,6 +85,15 @@ namespace cb {
 
       unsigned getWriteTimeout() const {return writeTimeout;}
       void setWriteTimeout(unsigned timeout) {writeTimeout = timeout;}
+
+      // Limits for each response, zero leaves the connection's default.  A
+      // body with neither a length nor chunks is not failed but cut at the
+      // body limit, or at what arrived with the header block if that is more.
+      unsigned getMaxBodySize() const {return maxBodySize;}
+      void setMaxBodySize(unsigned size) {maxBodySize = size;}
+
+      unsigned getMaxHeaderSize() const {return maxHeaderSize;}
+      void setMaxHeaderSize(unsigned size) {maxHeaderSize = size;}
 
       const SmartPointer<RateCollection> &getStats() const {return stats;}
       void setStats(const SmartPointer<RateCollection> &stats)

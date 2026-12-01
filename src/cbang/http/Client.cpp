@@ -65,6 +65,8 @@ SmartPointer<Conn> Client::send(const SmartPointer<Request> &req) const {
     conn->setStats(new RateCollectionNS(stats, "conn."));
   conn->setReadTimeout(readTimeout);
   conn->setWriteTimeout(writeTimeout);
+  if (maxBodySize) conn->setMaxBodySize(maxBodySize);
+  if (maxHeaderSize) conn->setMaxHeaderSize(maxHeaderSize);
 
   // Check if already connected
   if (req->isConnected()) {
