@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_chunk_wrap"
+  ],
+  "notes": "A chunk size that wraps around fails as a bad response."
+}

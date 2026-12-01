@@ -40,6 +40,7 @@
 //
 // get mode sends one plain HTTP request.  Its options:
 //   --verbosity N    the log verbosity
+//   --no-body-limit  removes the connection's own body limit
 
 #include <cbang/Catch.h>
 #include <cbang/Exception.h>
@@ -219,6 +220,7 @@ namespace {
 
   int get(Event::Base &base, uint16_t port, int argc, char *argv[]) {
     HTTP::Client client(base);
+    bool noLimit = false;
 
     Logger::instance().setLogTime(false);
     Logger::instance().setLogColor(false);
@@ -227,6 +229,7 @@ namespace {
       string arg = argv[i];
       if (arg == "--verbosity" && i + 1 < argc)
         Logger::instance().setVerbosity(String::parseU32(argv[++i]));
+      else if (arg == "--no-body-limit") noLimit = true;
       else THROW("Invalid argument: " << arg);
     }
 
@@ -240,6 +243,7 @@ namespace {
 
     auto uri = URI("http", "127.0.0.1", port, "/");
     auto pr = client.call(uri, HTTP::Method::HTTP_GET, cb);
+    if (noLimit) pr->getConnection()->setMaxBodySize(0);
     pr->send();
 
     auto guard = base.newEvent([&] () {base.loopExit();});

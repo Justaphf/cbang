@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_limit_wrap"
+  ],
+  "notes": "A chunk size that wraps the body size still fails the limit."
+}
