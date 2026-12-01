@@ -200,8 +200,8 @@ void ConnIn::checkChunked(const SmartPointer<Request> &req) {
 
   if (xferEnc == "chunked") {
     auto cb =
-      [this, req] (bool success) {
-        if (success) processIfNext(req);
+      [this, req] (Event::ConnectionError err) {
+        if (err == CONN_ERR_OK) processIfNext(req);
         else {
           LOG_DEBUG(3, "Incomplete chunked request body");
           return close();

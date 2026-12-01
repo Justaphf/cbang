@@ -161,9 +161,9 @@ void ConnOut::readBody(const SmartPointer<Request> &req) {
   string xferEnc = String::toLower(req->inFind("Transfer-Encoding"));
   if (xferEnc == "chunked") {
     auto cb =
-      [this, req] (bool success) {
-        if (success) process(req);
-        else fail(CONN_ERR_BAD_RESPONSE, "Failed to read chunked body");
+      [this, req] (Event::ConnectionError err) {
+        if (err == CONN_ERR_OK) process(req);
+        else fail(err, "Failed to read chunked body");
       };
 
     return readChunks(req, cb);

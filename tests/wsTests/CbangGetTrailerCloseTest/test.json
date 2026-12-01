@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_trailer_close"
+  ],
+  "notes": "A connection closed inside the chunk trailer fails with EOF."
+}
