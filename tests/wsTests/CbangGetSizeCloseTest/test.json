@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_size_close"
+  ],
+  "notes": "A connection closed inside a chunk size line fails with EOF."
+}

@@ -77,13 +77,13 @@ namespace cb {
       virtual void queueRequest(const SmartPointer<Request> &req) {}
 
       void readChunks(const SmartPointer<Request> &req,
-                      std::function<void (bool)> cb);
+                      std::function<void (Event::ConnectionError)> cb);
 
     protected:
       void readChunk(const SmartPointer<Request> &req, uint32_t size,
-                     std::function<void (bool)> cb);
+                     std::function<void (Event::ConnectionError)> cb);
       void readChunkTrailer(const SmartPointer<Request> &req,
-                            std::function<void (bool)> cb);
+                            std::function<void (Event::ConnectionError)> cb);
 
       void checkActive(const SmartPointer<Request> &req);
       const SmartPointer<Request> &getRequest();

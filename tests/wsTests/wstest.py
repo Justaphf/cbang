@@ -490,10 +490,20 @@ def cbang_get(reply, *args, close = False):
 
 HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
 NO_LENGTH_REPLY = b'HTTP/1.1 200 OK\r\n\r\npeer-secret-07'
+CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+               b'e\r\npeer-sec')
+SIZE_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+                    b'5\r\nhello\r\nff')
+TRAILER_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
+                       b'\r\n5\r\nhello\r\n0\r\nX-Peer: peer-sec')
 
 
 def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
+def scenario_cbang_get_chunk_close(): cbang_get(CLOSE_REPLY, close = True)
 def scenario_cbang_get_no_length(): cbang_get(NO_LENGTH_REPLY)
+def scenario_cbang_get_size_close(): cbang_get(SIZE_CLOSE_REPLY, close = True)
+def scenario_cbang_get_trailer_close():
+  cbang_get(TRAILER_CLOSE_REPLY, close = True)
 
 
 def scenario_cbang_client_wire():

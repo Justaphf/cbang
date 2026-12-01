@@ -50,8 +50,8 @@ Conn::Conn(Event::Base &base) : Event::Connection(base) {}
 Conn::~Conn() {}
 
 
-void Conn::readChunks(
-  const SmartPointer<Request> &req, function<void (bool)> cb) {
+void Conn::readChunks(const SmartPointer<Request> &req,
+                      function<void (Event::ConnectionError)> cb) {
   LOG_DEBUG(4, CBANG_FUNC << "()");
 
   auto readCB = [this, req, cb] (bool success) {
@@ -67,15 +67,15 @@ void Conn::readChunks(
       } CATCH_ERROR;
     }
 
-    if (cb) cb(false);
+    if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
   };
 
   read(WeakCall(this, readCB), input, 1024, "\r\n");
 }
 
 
-void Conn::readChunk(
-  const SmartPointer<Request> &req, uint32_t size, function<void (bool)> cb) {
+void Conn::readChunk(const SmartPointer<Request> &req, uint32_t size,
+                     function<void (Event::ConnectionError)> cb) {
   LOG_DEBUG(4, CBANG_FUNC << "() size=" << size);
 
   if (!size) return readChunkTrailer(req, cb);
@@ -83,7 +83,7 @@ void Conn::readChunk(
   // Update body size
   if (maxBodySize && maxBodySize < size + req->getInputBuffer().getLength()) {
     LOG_WARNING("Chunked body too large");
-    if (cb) cb(false);
+    if (cb) cb(CONN_ERR_BAD_RESPONSE);
     return;
   }
 
@@ -95,22 +95,22 @@ void Conn::readChunk(
       TRY_CATCH_ERROR(req->onChunk());
       readChunks(req, cb); // Next chunk
 
-    } else if (cb) cb(false);
+    } else if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
   };
 
   read(WeakCall(this, readCB), input, size + 2);
 }
 
 
-void Conn::readChunkTrailer(
-  const SmartPointer<Request> &req, function<void (bool)> cb) {
+void Conn::readChunkTrailer(const SmartPointer<Request> &req,
+                            function<void (Event::ConnectionError)> cb) {
   LOG_DEBUG(4, CBANG_FUNC << "()");
 
   auto readCB = [this, req, cb] (bool success) {
     // No header lines
     if (input.indexOf("\r\n") == 0) {
       input.drain(2);
-      if (cb) cb(true);
+      if (cb) cb(CONN_ERR_OK);
       return;
     }
 
@@ -118,13 +118,13 @@ void Conn::readChunkTrailer(
     auto readCB = [this, req, cb] (bool success) {
       try {
         if (req->getInputHeaders().parse(input)) {
-          if (cb) cb(true);
+          if (cb) cb(CONN_ERR_OK);
           return;
         }
       } CATCH_ERROR;
 
       LOG_WARNING("Incomplete chunk trailer headers");
-      if (cb) cb(false);
+      if (cb) cb(success ? CONN_ERR_BAD_RESPONSE : CONN_ERR_EOF);
     };
 
     read(WeakCall(this, readCB), input, maxHeaderSize,

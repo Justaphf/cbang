@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_chunk_close"
+  ],
+  "notes": "A connection closed inside a chunked body fails with EOF."
+}
