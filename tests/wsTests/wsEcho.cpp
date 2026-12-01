@@ -36,6 +36,10 @@
 //
 //   wsEcho server <port> [--max-size N] [--close-on-message] [--connections N]
 //   wsEcho client <port> [message]
+//   wsEcho get <port> [options]
+//
+// get mode sends one plain HTTP request.  Its options:
+//   --verbosity N    the log verbosity
 
 #include <cbang/Catch.h>
 #include <cbang/Exception.h>
@@ -211,6 +215,41 @@ namespace {
 
     return 0;
   }
+
+
+  int get(Event::Base &base, uint16_t port, int argc, char *argv[]) {
+    HTTP::Client client(base);
+
+    Logger::instance().setLogTime(false);
+    Logger::instance().setLogColor(false);
+
+    for (int i = 0; i < argc; i++) {
+      string arg = argv[i];
+      if (arg == "--verbosity" && i + 1 < argc)
+        Logger::instance().setVerbosity(String::parseU32(argv[++i]));
+      else THROW("Invalid argument: " << arg);
+    }
+
+    bool responded = false;
+    auto cb = [&] (HTTP::Request &req) {
+      responded = true;
+      cout << "client: response " << req.getConnectionError() << ' '
+           << (int)req.getResponseCode() << endl;
+      base.loopExit();
+    };
+
+    auto uri = URI("http", "127.0.0.1", port, "/");
+    auto pr = client.call(uri, HTTP::Method::HTTP_GET, cb);
+    pr->send();
+
+    auto guard = base.newEvent([&] () {base.loopExit();});
+    guard->add(5);
+
+    base.dispatch();
+
+    if (!responded) cout << "client: no response" << endl;
+    return 0;
+  }
 }
 
 
@@ -221,7 +260,7 @@ int main(int argc, char *argv[]) {
     Exception::printLocations = false;
 
     if (argc < 3) {
-      cerr << "Usage: " << argv[0] << " server|client <port> [options]"
+      cerr << "Usage: " << argv[0] << " server|client|get <port> [options]"
            << endl;
       return 1;
     }
@@ -233,6 +272,7 @@ int main(int argc, char *argv[]) {
 
     if (mode == "server") return server(base, port, argc - 3, argv + 3);
     if (mode == "client") return client(base, port, argc - 3, argv + 3);
+    if (mode == "get") return get(base, port, argc - 3, argv + 3);
     THROW("Invalid mode: " << mode);
 
   } CATCH_ERROR;

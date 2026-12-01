@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_header"
+  ],
+  "notes": "A malformed response header line fails the request and is logged."
+}
