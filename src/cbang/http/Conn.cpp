@@ -81,7 +81,9 @@ void Conn::readChunk(const SmartPointer<Request> &req, uint32_t size,
   if (!size) return readChunkTrailer(req, cb);
 
   // Update body size
-  if (maxBodySize && maxBodySize < size + req->getInputBuffer().getLength()) {
+  if (numeric_limits<uint32_t>::max() - 2 < size || // Adding the CRLF wraps
+      (maxBodySize &&
+       maxBodySize < (uint64_t)size + req->getInputBuffer().getLength())) {
     LOG_WARNING("Chunked body too large");
     if (cb) cb(CONN_ERR_BAD_RESPONSE);
     return;

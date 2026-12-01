@@ -492,6 +492,11 @@ HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
 NO_LENGTH_REPLY = b'HTTP/1.1 200 OK\r\n\r\npeer-secret-07'
 CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
                b'e\r\npeer-sec')
+WRAP_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+              b'5\r\nhello\r\nffffffff\r\n')
+LIMIT_WRAP_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+                    b'20\r\n' + b'0123456789abcdef' * 2 +
+                    b'\r\nffffffe0\r\n')
 SIZE_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
                     b'5\r\nhello\r\nff')
 TRAILER_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
@@ -500,6 +505,9 @@ TRAILER_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
 
 def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
 def scenario_cbang_get_chunk_close(): cbang_get(CLOSE_REPLY, close = True)
+def scenario_cbang_get_chunk_wrap():
+  cbang_get(WRAP_REPLY, '--no-body-limit')
+def scenario_cbang_get_limit_wrap(): cbang_get(LIMIT_WRAP_REPLY)
 def scenario_cbang_get_no_length(): cbang_get(NO_LENGTH_REPLY)
 def scenario_cbang_get_size_close(): cbang_get(SIZE_CLOSE_REPLY, close = True)
 def scenario_cbang_get_trailer_close():
