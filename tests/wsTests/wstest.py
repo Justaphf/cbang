@@ -489,9 +489,11 @@ def cbang_get(reply, *args, close = False):
 
 
 HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
+NO_LENGTH_REPLY = b'HTTP/1.1 200 OK\r\n\r\npeer-secret-07'
 
 
 def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
+def scenario_cbang_get_no_length(): cbang_get(NO_LENGTH_REPLY)
 
 
 def scenario_cbang_client_wire():
