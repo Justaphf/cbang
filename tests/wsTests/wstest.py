@@ -489,9 +489,13 @@ def cbang_get(reply, *args, close = False):
 
 
 HEADER_REPLY = b'HTTP/1.1 200 OK\r\npeer-secret-04\r\n\r\n'
+LIMIT_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+               b'e\r\npeer-secret-06\r\n0\r\n\r\n')
 NO_LENGTH_REPLY = b'HTTP/1.1 200 OK\r\n\r\npeer-secret-07'
 CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
                b'e\r\npeer-sec')
+BIG_HEADER_REPLY = (b'HTTP/1.1 200 OK\r\nX-Peer: ' + b'peer-secret-08 ' * 8 +
+                    b'\r\n\r\n')
 WRAP_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
               b'5\r\nhello\r\nffffffff\r\n')
 LIMIT_WRAP_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
@@ -501,10 +505,18 @@ SIZE_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
                     b'5\r\nhello\r\nff')
 TRAILER_CLOSE_REPLY = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n'
                        b'\r\n5\r\nhello\r\n0\r\nX-Peer: peer-sec')
+LENGTH_REPLY = (b'HTTP/1.1 200 OK\r\nContent-Length: 14\r\n\r\n'
+                b'peer-secret-09')
+CUT_REPLY = b'HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n' + pattern(20000)
+HEADER_BODY_REPLY = (b'HTTP/1.1 200 OK\r\nContent-Length: 200\r\n\r\n' +
+                     pattern(200))
 
 
 def scenario_cbang_get_header(): cbang_get(HEADER_REPLY)
+def scenario_cbang_get_limit(): cbang_get(LIMIT_REPLY, '--max-body', '8')
 def scenario_cbang_get_chunk_close(): cbang_get(CLOSE_REPLY, close = True)
+def scenario_cbang_get_header_limit():
+  cbang_get(BIG_HEADER_REPLY, '--max-header', '64')
 def scenario_cbang_get_chunk_wrap():
   cbang_get(WRAP_REPLY, '--no-body-limit')
 def scenario_cbang_get_limit_wrap(): cbang_get(LIMIT_WRAP_REPLY)
@@ -512,6 +524,12 @@ def scenario_cbang_get_no_length(): cbang_get(NO_LENGTH_REPLY)
 def scenario_cbang_get_size_close(): cbang_get(SIZE_CLOSE_REPLY, close = True)
 def scenario_cbang_get_trailer_close():
   cbang_get(TRAILER_CLOSE_REPLY, close = True)
+def scenario_cbang_get_length_limit():
+  cbang_get(LENGTH_REPLY, '--max-body', '8')
+def scenario_cbang_get_no_length_cut():
+  cbang_get(CUT_REPLY, '--max-body', '10000', '--length')
+def scenario_cbang_get_header_body():
+  cbang_get(HEADER_BODY_REPLY, '--max-header', '64', '--length')
 
 
 def scenario_cbang_client_wire():

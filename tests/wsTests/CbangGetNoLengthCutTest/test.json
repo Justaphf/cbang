@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_no_length_cut"
+  ],
+  "notes": "A body with neither length nor chunks is cut at the body limit."
+}

@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_header_limit"
+  ],
+  "notes": "A header block over the client's limit fails the request."
+}
