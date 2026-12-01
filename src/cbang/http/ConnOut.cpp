@@ -179,8 +179,8 @@ void ConnOut::readBody(const SmartPointer<Request> &req) {
 
     if (connection != "close")
       // Bad combination, cannot tell when communication should end
-      fail(CONN_ERR_BAD_RESPONSE,
-           "No Content-Length but peer wants to keep connection open");
+      return fail(CONN_ERR_BAD_RESPONSE,
+                  "No Content-Length but peer wants to keep connection open");
 
   } else {
     try {

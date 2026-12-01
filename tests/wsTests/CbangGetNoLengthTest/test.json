@@ -1,0 +1,6 @@
+{
+  "args": [
+    "cbang_get_no_length"
+  ],
+  "notes": "With no length and no close the request fails and no body is read."
+}
