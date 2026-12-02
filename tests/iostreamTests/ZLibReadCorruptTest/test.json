@@ -1,3 +1,7 @@
 {
-  "command": "%(suite-dir)s/decompress zlib corrupt"
+  "command": "%(suite-dir)s/decompress zlib corrupt",
+  "checks": [["file", "stdout", ["replace", "^error: [a-z]+ error: (.+)",
+                                 "iostream error"]],
+             ["file", "stderr"],
+             ["file", "return"]]
 }

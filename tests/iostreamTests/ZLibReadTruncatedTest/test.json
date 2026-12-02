@@ -1,3 +1,7 @@
 {
-  "command": "%(suite-dir)s/decompress zlib truncated"
+  "command": "%(suite-dir)s/decompress zlib truncated",
+  "checks": [["file", "stdout", ["replace", "^error: [a-z]+ error: (.+)",
+                                 "iostream error"]],
+             ["file", "stderr"],
+             ["file", "return"]]
 }
