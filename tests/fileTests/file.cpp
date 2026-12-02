@@ -118,7 +118,11 @@ int main(int argc, char *argv[]) {
 
         } else if (arg == "--mkfifo") {
           string path = next();
+#ifdef _WIN32
+          THROW("Cannot create FIFO '" << path << "' on Windows");
+#else
           if (mkfifo(path.c_str(), 0600)) THROW("mkfifo failed");
+#endif
 
         } else if (arg == "--unlink") unlink(next());
         else if (arg == "--read") {
