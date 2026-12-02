@@ -1,3 +1,7 @@
 {
-  "command": "%(suite-dir)s/decompress gzip truncated"
+  "command": "%(suite-dir)s/decompress gzip truncated",
+  "checks": [["file", "stdout", ["replace", "^error: [a-z]+ error: (.+)",
+                                 "iostream error"]],
+             ["file", "stderr"],
+             ["file", "return"]]
 }
