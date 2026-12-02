@@ -19,9 +19,9 @@ if not env.GetOption('clean'):
 # Test
 Export('env')
 
-def set_enabled(test, enabled):
+def set_enabled(test, enabled, cases = '*Test'):
     # Toggle the testHarness 'disable' marker based on feature availability
-    for t in Glob('%s/*Test' % test):
+    for t in Glob('%s/%s' % (test, cases)):
         disable = '%s/disable' % t
         if enabled:
             try: os.unlink(disable)
@@ -53,6 +53,13 @@ for test in Glob('*Tests'):
 
     set_enabled(name, enabled)
     if enabled: tests.append(SConscript(script))
+
+    # FIFOs, /proc and resource limits do not exist on native Windows and
+    # creating a symbolic link needs a privilege there
+    if name == 'fileTests' and env['PLATFORM'] == 'win32':
+        for case in ('ListTest', 'ReadSpecialTest', 'ReadUnsizedTest',
+                     'ResourceLimitTest'):
+            set_enabled(name, False, case)
 
 conf.Finish()
 
