@@ -6,5 +6,9 @@
 multipartTests/*/data/body -text
 apiTests/Upload*/data/stdin -text
 
+# HTTP messages passed through byte for byte
+headersTests/*/data/stdin -text
+headersTests/*/expect/stdout -text
+
 # XML input that must reach the parser byte for byte, e.g. for size limits
 xmlTests/*/data/* -text

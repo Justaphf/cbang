@@ -35,12 +35,24 @@
 #include <iostream>
 #include <iterator>
 
+#ifdef _WIN32
+#include <cstdio>
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 using namespace std;
 using namespace cb;
 
 
 // Prints stdin, an HTTP message, with its secret header values redacted
 int main(int argc, char *argv[]) {
+#ifdef _WIN32
+  // Keep the message's line endings as they are
+  _setmode(_fileno(stdin), _O_BINARY);
+  _setmode(_fileno(stdout), _O_BINARY);
+#endif
+
   string msg((istreambuf_iterator<char>(cin)), istreambuf_iterator<char>());
   cout << HTTP::Headers::redact(msg);
   return 0;
